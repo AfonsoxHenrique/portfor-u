@@ -8,6 +8,7 @@ import SectionGroup from "../../components/settings/SectionGroup";
 import SettingsRow from "../../components/settings/SettingsRow";
 import SettingsSwitchRow from "../../components/settings/SettingsSwitchRow";
 import ScreenHeader from "../../components/ui/ScreenHeader";
+import { useUserProfile } from "../../hooks/useUserProfile";
 
 import { useState, useEffect } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -18,6 +19,13 @@ const Profile = () => {
     const router = useRouter()
     const { colors, spacing, radius, isDark, toggleTheme } = useTheme()
     const styles = createStyles(colors, spacing, radius)
+    const { profile } = useUserProfile();
+
+    const publicSettings = profile?.publicSettings;
+    const isPublic = !!publicSettings?.visible && !!publicSettings?.username;
+    const visibilitySubtitle = isPublic
+        ? `Public · /u/${publicSettings.username}`
+        : "Private: only you can see it";
 
     const [photoURL, setPhotoURL] = useState(null);
     const [fullName, setFullName] = useState("");
@@ -137,9 +145,9 @@ const Profile = () => {
 
                     <SectionGroup title="PRIVACY">
                         <SettingsRow
-                            icon="eye-outline"
+                            icon={isPublic ? "eye-outline" : "eye-off-outline"}
                             title="Portfolio Visibility"
-                            subtitle="Public sharing is on"
+                            subtitle={visibilitySubtitle}
                             onPress={() => router.push('/public-profile')}
                         />
                     </SectionGroup>

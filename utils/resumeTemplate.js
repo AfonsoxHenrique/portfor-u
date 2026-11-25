@@ -9,7 +9,7 @@ const esc = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-// "2026-03" -> "Mar 2026"
+// Format it to "Mar 2026"
 const formatMonth = (ym) => {
   if (!ym || typeof ym !== "string") return "";
   const [year, month] = ym.split("-");
@@ -26,7 +26,7 @@ const formatRange = (start, end) => {
 
 const stripProtocol = (url) => String(url ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-// Multi-line descriptions become bullet points; a single line stays a paragraph.
+// Multi-line descriptions become bullet points
 const renderText = (text) => {
   const lines = String(text ?? "")
     .split("\n")
@@ -51,7 +51,7 @@ const entry = ({ title, subtitle, meta, body }) => `
   </div>`;
 
 const byNewest = (a, b) => {
-  // Current roles (no end date) first, then newest start date. "YYYY-MM" sorts as text.
+  // Current roles first, then newest start date
   const aEnd = a.endDate || "9999-99";
   const bEnd = b.endDate || "9999-99";
   if (aEnd !== bEnd) return aEnd < bEnd ? 1 : -1;
@@ -99,6 +99,7 @@ const CSS = `
  * @param {object} options  { summary, experience, projects, education, skills } (booleans, default true)
  * @returns {string} full HTML document
  */
+
 export function buildResumeHtml(data = {}, options = {}) {
   const { profile = {}, experience = [], projects = [], education = [] } = data;
   const show = { summary: true, experience: true, projects: true, education: true, skills: true, ...options };
