@@ -1,8 +1,6 @@
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { storage } from "../firebase/firebase";
 
-// Reads a local file (file://, content://, or a web blob: URL) into a Blob
-// that React Native and the Firebase SDK both accept
 const uriToBlob = (uri) =>
     new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -18,9 +16,9 @@ export async function uploadFile(localUri, path, contentType) {
 
     try {
         const fileRef = ref(storage, path);
-        await uploadBytes(fileRef, blob, { contentType });
+        const snapshot = await uploadBytes(fileRef, blob, { contentType });
         const url = await getDownloadURL(fileRef);
-        return { url, path };
+        return { url, path, size: snapshot.metadata.size }; // size in bytes
     } finally {
         blob.close?.();
     }

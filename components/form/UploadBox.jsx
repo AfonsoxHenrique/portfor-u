@@ -1,8 +1,12 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, radius } from "../../theme/colors";
+import { useTheme } from "../../theme/ThemeContext";
 
 const UploadBox = ({ label, title, hint, onChooseFile, variant = 'stacked' }) => {
+    const { colors, spacing, radius } = useTheme()
+    const styles = useMemo(() => createStyles(colors, spacing, radius), [colors, spacing, radius])
+
     if (variant === 'inline') {
         return (
             <View style={styles.inlineCard}>
@@ -39,7 +43,7 @@ const UploadBox = ({ label, title, hint, onChooseFile, variant = 'stacked' }) =>
 
 export default UploadBox
 
-const styles = StyleSheet.create({
+const createStyles = (colors, spacing, radius) => StyleSheet.create({
     label: {
         fontSize: 13,
         fontWeight: '600',
