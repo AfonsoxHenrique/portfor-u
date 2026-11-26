@@ -150,7 +150,7 @@ const Login = () => {
 
                     <TouchableOpacity
                         style={styles.forgotLink}
-                        onPress={() => router.push("/forgot-password")}
+                        onPress={() => router.push({ pathname: "/forgot-password", params: { email: email.trim() } })}
                     >
                         <Text style={styles.forgotText}>Forgot Password?</Text>
                     </TouchableOpacity>
