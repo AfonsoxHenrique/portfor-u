@@ -198,7 +198,7 @@ const Resumes = () => {
         };
 
 return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
             <ScreenHeader
                 title="My Resumes"

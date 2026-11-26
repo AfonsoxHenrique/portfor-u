@@ -163,7 +163,7 @@ async function buildPublicProfile(uid, user, settings) {
     const certificates = docsOf(certificatesSnap).map((c) => ({
         name: c.name ?? "",
         issuer: c.issuer ?? "",
-        dateEarned: c.dateEarned ?? null,
+        dateEarned: c.earnedDate ?? null,
         credentialUrl: c.credentialUrl ?? "",
         logoUrl: c.fileURL ?? null,
     }));

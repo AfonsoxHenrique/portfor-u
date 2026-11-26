@@ -14,30 +14,7 @@ import { useTheme } from "../../../theme/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { republishIfVisible } from "../../../services/publicProfile";
 import ScreenHeader from "../../../components/ui/ScreenHeader";
-
-const MOCK_CERTIFICATES = [
-    {
-        id: '1',
-        name: 'AWS Cloud Practitioner',
-        issuer: 'Amazon Web Services',
-        earnedDate: 'Earned Oct 2025',
-        logo: require('../../../assets/certificate-icon/aws.png'),
-    },
-    {
-        id: '2',
-        name: 'Certified ScrumMaster',
-        issuer: 'Scrum Alliance',
-        earnedDate: 'Earned Dec 2025',
-        logo: require('../../../assets/certificate-icon/scrum.png'),
-    },
-    {
-        id: '3',
-        name: 'Google UX Design Professional',
-        issuer: 'Coursera',
-        earnedDate: 'Earned Feb 2026',
-        logo: require('../../../assets/certificate-icon/coursera.png'),
-    },
-]
+import { formatMonth } from "../../../utils/dates";
 
 const Certificates = () => {
     const router = useRouter();
@@ -270,7 +247,7 @@ const Certificates = () => {
     };
 
     return (
-            <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+            <SafeAreaView style={styles.safeArea} edges={['top']}>
                 <ScrollView
                     style={styles.scroll}
                     contentContainerStyle={styles.scrollContent}
@@ -304,7 +281,9 @@ const Certificates = () => {
                                         </View>
                                         <Text style={styles.certName}>{cert.name}</Text>
                                         <Text style={styles.certIssuer}>{cert.issuer}</Text>
-                                        <Text style={styles.certDate}>{cert.earnedDate}</Text>
+                                        {!!cert.earnedDate && (
+                                            <Text style={styles.certDate}>Earned {formatMonth(cert.earnedDate)}</Text>
+                                        )}
                                         {(() => {
                                             const status = getVerificationStatus(
                                                 cert.verificationStatus
@@ -358,7 +337,7 @@ const Certificates = () => {
                                             <Ionicons
                                                 name="refresh"
                                                 size={13}
-                                                color={colors.primary}
+                                                color={colors.accentBlue}
                                             />
                                             <Text style={styles.recheckButtonText}>
                                                 Recheck
@@ -550,7 +529,7 @@ const createStyles = (colors, spacing, radius) => StyleSheet.create({
     recheckButtonText: {
         fontSize: 11,
         fontWeight: "600",
-        color: colors.primary,
+        color: colors.accentBlue,
     },
 })
 

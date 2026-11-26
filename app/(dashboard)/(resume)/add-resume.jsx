@@ -106,11 +106,6 @@ const AddResume = () => {
             return;
         }
 
-        if (!title.trim()) {
-            Alert.alert("Missing information", "Please enter a resume title.");
-            return;
-        }
-
         if (!selectedFile && !existingResume) {
             Alert.alert("Missing file", "Please choose a PDF or DOCX resume.");
             return;
@@ -200,33 +195,6 @@ const AddResume = () => {
                                         : "PDF or DOCX - Max 10MB"
                             }
                             onChooseFile={handleChooseFile}
-                        />
-
-                        <Text style={styles.label}>Resume Title</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="e.g. SWE Intern Resume - Fall 2026"
-                            placeholderTextColor={colors.textMuted}
-                            value={title}
-                            onChangeText={setTitle}
-                        />
-
-                        <Text style={styles.label}>Target Role / Tagline</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="e.g. Junior Software Engineer"
-                            placeholderTextColor={colors.textMuted}
-                            value={targetRole}
-                            onChangeText={setTargetRole}
-                        />
-
-                        <Text style={styles.label}>Primary Industry</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="e.g. Technology & Software"
-                            placeholderTextColor={colors.textMuted}
-                            value={industry}
-                            onChangeText={setIndustry}
                         />
 
                         <TouchableOpacity style={styles.saveButton} activeOpacity={0.85} onPress={handleSave}>

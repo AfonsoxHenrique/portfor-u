@@ -17,6 +17,7 @@ import { auth, db, storage, functions } from "../../../firebase/firebase";
 
 import { useTheme } from "../../../theme/ThemeContext";
 import ScreenHeader from "../../../components/ui/ScreenHeader";
+import MonthYearField from "../../../components/form/MonthYearField";
 
 const AddCertificate = () => {
     const router = useRouter();
@@ -24,7 +25,7 @@ const AddCertificate = () => {
     const styles = createStyles(colors, spacing, radius)
     const [certName, setCertName] = useState("");
     const [issuer, setIssuer] = useState("");
-    const [dateEarned, setDateEarned] = useState("");
+    const [dateEarned, setDateEarned] = useState(null);
     const [credentialId, setCredentialId] = useState("");
     const [verificationURL, setVerificationURL] = useState("");
     const [file, setFile] = useState(null);
@@ -75,7 +76,7 @@ const AddCertificate = () => {
     const handleAdd = async () => {
         if (!certName.trim()) { Alert.alert("Missing field", "Please enter a certificate name."); return; }
         if (!issuer.trim()) { Alert.alert("Missing field", "Please enter the issuing organization."); return; }
-        if (!dateEarned.trim()) { Alert.alert("Missing field", "Please enter the date earned."); return; }
+        if (!dateEarned) { Alert.alert("Missing field", "Please choose the date earned."); return; }
 
         const user = auth.currentUser;
         if (!user) { Alert.alert("Please log in", "Log in to add a certificate."); return; }
@@ -124,7 +125,7 @@ const AddCertificate = () => {
             await addDoc(collection(db, "users", user.uid, "certificates"), {
                 name: certName.trim(),
                 issuer: issuer.trim(),
-                earnedDate: dateEarned.trim(),
+                earnedDate: dateEarned,
                 credentialId: credentialId.trim() || null,
                 verificationURL: verificationURL.trim() || null,
                 verificationStatus: verificationResult.verificationStatus,
@@ -188,15 +189,13 @@ const AddCertificate = () => {
 
                             {/* Date Earned */}
                             <Text style={styles.label}>Date earned</Text>
-                            <View style={styles.dateInput}>
-                                <TextInput
-                                    style={[styles.input, { flex: 1, marginBottom: 0, borderWidth: 0 }]}
+                            <View style={{ marginBottom: spacing.md }}>
+                                <MonthYearField
                                     value={dateEarned}
-                                    onChangeText={setDateEarned}
-                                    placeholder="Day, month, year"
-                                    placeholderTextColor={colors.textMuted}
+                                    onChange={setDateEarned}
+                                    placeholder="Month, year"
+                                    fieldStyle={{ backgroundColor: colors.surface }}
                                 />
-                                <Ionicons name="calendar-outline" size={18} color={colors.textMuted} style={{ marginRight: spacing.sm }} />
                             </View>
 
                             {/* Credential ID */}

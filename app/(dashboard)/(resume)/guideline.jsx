@@ -110,7 +110,7 @@ export default function Guidelines() {
                 flex: 1,
                 backgroundColor: colors.background,
             }}
-            edges={['top', 'bottom']}
+            edges={['top']}
         >
             <View style={{ flex: 1 }}>
                 <ScrollView

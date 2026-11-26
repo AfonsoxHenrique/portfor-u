@@ -197,6 +197,9 @@ const createStyles = (colors, spacing, radius) => StyleSheet.create({
         borderWidth: 2,
         borderColor: colors.accentBlue,
         marginBottom: spacing.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
     },
     name: {
         fontSize: 19,
