@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
     StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView,
@@ -183,8 +182,8 @@ const AddEducation = () => {
         <ScreenHeader
             title={isEditing ? "Edit Education" : "Add Education"}
             subtitle={isEditing ? "UPDATE YOUR EDUCATION" : "BUILD YOUR EDUCATION HISTORY"}
-            bg={colors.successTint}
-            subtitleColor={colors.success}
+            bg={colors.pinkTint}
+            subtitleColor={colors.pink}
         />
     );
 

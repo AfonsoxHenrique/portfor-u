@@ -126,13 +126,6 @@ const Profile = () => {
                     </SectionGroup>
 
                     <SectionGroup title="PREFERENCES">
-                        <SettingsRow
-                            icon="notifications-outline"
-                            title="Notification Settings"
-                            subtitle="Push alerts"
-                            onPress={() => router.push('/notifications')}
-                            showDivider
-                        />
                         <SettingsSwitchRow
                         icon={isDark ? 'moon' : 'moon-outline'}
                         title="Dark Mode"

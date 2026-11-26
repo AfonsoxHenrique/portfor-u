@@ -1,8 +1,12 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, radius } from "../../theme/colors";
+import { useTheme } from "../../theme/ThemeContext";
 
 const SuggestionCard = ({ title, description }) => {
+    const { colors, spacing, radius } = useTheme()
+    const styles = useMemo(() => createStyles(colors, spacing, radius), [colors, spacing, radius])
+
     return (
         <View style={styles.card}>
             <View style={styles.iconChip}>
@@ -18,7 +22,7 @@ const SuggestionCard = ({ title, description }) => {
 
 export default SuggestionCard
 
-const styles = StyleSheet.create({
+const createStyles = (colors, spacing, radius) => StyleSheet.create({
     card: {
         flexDirection: 'row',
         backgroundColor: colors.background,

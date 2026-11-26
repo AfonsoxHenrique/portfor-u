@@ -23,7 +23,8 @@ export const colors = {
         white: '#FFFFFF',       
         success: '#35D6A1',      
         amber: '#E9BD55',        
-        red: '#FF646D',          
+        red: '#FF646D',
+        pink: '#F472B6',          
         purple: '#B98CFF',
     
         // Tinted backgrounds
@@ -31,6 +32,7 @@ export const colors = {
         successTint: '#173C34',
         amberTint: '#3C321D',
         redTint: '#3D252E',
+        pinkTint: '#3A1D2E',
         purpleTint: '#2E2440',
     },
 
@@ -56,7 +58,8 @@ export const colors = {
         white: '#FFFFFF',        
         success: '#10B981',      
         amber: '#B5820A',        
-        red: '#EF4444',          
+        red: '#EF4444',
+        pink: '#DB2777',          
         purple: '#A05DF2',       
         
         // Tinted backgrounds
@@ -64,6 +67,7 @@ export const colors = {
         successTint: '#EAFDEC',
         amberTint: '#FFF7D7',
         redTint: '#FEF2F2',
+        pinkTint: '#FCE7F3',
         purpleTint: '#F2E6FF',
     }
 }

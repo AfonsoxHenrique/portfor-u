@@ -124,21 +124,20 @@ export default function DashboardLayout() {
         />
         
         {/* Admin Dashboard */}
-        {userRole === "admin" && (
-            <Tabs.Screen
-                name="(admin)"
-                options={{
-                    title: "Admin",
-                    tabBarIcon: ({ focused, color }) => (
-                        <Ionicons
-                            size={24}
-                            color={color}
-                            name={focused ? "shield-checkmark" : "shield-checkmark-outline"}
-                        />
-                    ),
-                }}
-            />
-        )}
+        <Tabs.Screen
+            name="(admin)"
+            options={{
+                title: "Admin",
+                href: userRole === "admin" ? undefined : null,
+                tabBarIcon: ({ focused, color }) => (
+                    <Ionicons
+                        size={24}
+                        color={color}
+                        name={focused ? "shield-checkmark" : "shield-checkmark-outline"}
+                    />
+                ),
+            }}
+        />
     </Tabs>
     )
     

@@ -36,5 +36,8 @@
     "web": "expo start --web",
     "deploy:web": "expo export --platform web && firebase-tools deploy --only hosting"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@expo/ngrok": "^4.1.3"
+  }
 }

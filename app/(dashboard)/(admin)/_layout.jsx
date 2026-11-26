@@ -1,11 +1,11 @@
-
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
+import { useUserProfile } from "../../../hooks/useUserProfile";
 
 export default function AdminLayout() {
-    return (
-        <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="user-details" />
-        </Stack>
-    );
+    const { profile } = useUserProfile();
+
+    if (profile === null) return null; // still loading
+    if (profile.role !== "admin") return <Redirect href="/home" />;
+
+    return <Stack screenOptions={{ headerShown: false }} />;
 }

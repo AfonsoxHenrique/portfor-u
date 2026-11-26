@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,8 +15,8 @@ export default function Education() {
             <ScreenHeader
                 title="Education"
                 subtitle={`${educationCount} EDUCATION ${educationCount === 1 ? "ENTRY" : "ENTRIES"}`}
-                bg={colors.successTint}
-                subtitleColor={colors.success}
+                bg={colors.pinkTint}
+                subtitleColor={colors.pink}
             />
 
             <View style={styles.content}>

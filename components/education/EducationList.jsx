@@ -147,7 +147,7 @@ export default function EducationList({ onCountChange }) {
                 activeOpacity={0.7}
                 onPress={handleAdd}
             >
-                <Ionicons name="add" size={20} color={colors.success} />
+                <Ionicons name="add" size={20} color={colors.pink} />
                 <Text style={styles.addButtonText}>Add Education</Text>
             </TouchableOpacity>
         </ScrollView>
@@ -172,7 +172,7 @@ const createStyles = (colors, spacing, radius) =>
             justifyContent: "center",
             gap: spacing.xs,
             borderWidth: 1.5,
-            borderColor: colors.success,
+            borderColor: colors.pink,
             borderStyle: "dashed",
             borderRadius: radius.md,
             paddingVertical: spacing.md,
@@ -180,6 +180,6 @@ const createStyles = (colors, spacing, radius) =>
         addButtonText: {
             fontSize: 14,
             fontWeight: "700",
-            color: colors.success,
+            color: colors.pink,
         },
     });

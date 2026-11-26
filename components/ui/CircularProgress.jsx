@@ -1,8 +1,14 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { colors } from "../../theme/colors";
+import { useTheme } from "../../theme/ThemeContext";
 
-const CircularProgress = ({ percent = 0, size = 170, strokeWidth = 14, color = colors.purple, label }) => {
+const CircularProgress = ({ percent = 0, size = 170, strokeWidth = 14, color, label }) => {
+    const { colors } = useTheme()
+    const styles = useMemo(() => createStyles(colors), [colors])
+
+    const strokeColor = color ?? colors.purple
+
     const radius = (size - strokeWidth) / 2
     const circumference = 2 * Math.PI * radius
     const dashOffset = circumference - (circumference * Math.max(0, Math.min(100, percent))) / 100
@@ -19,7 +25,7 @@ const CircularProgress = ({ percent = 0, size = 170, strokeWidth = 14, color = c
                     strokeWidth={strokeWidth}
                 />
                 <Circle
-                    stroke={color}
+                    stroke={strokeColor}
                     fill="none"
                     cx={size / 2}
                     cy={size / 2}
@@ -43,7 +49,7 @@ const CircularProgress = ({ percent = 0, size = 170, strokeWidth = 14, color = c
 
 export default CircularProgress
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
     wrapper: {
         alignItems: 'center',
         justifyContent: 'center',

@@ -60,10 +60,6 @@ function ResumeScore({ analysis, onAnalyze, styles, colors }) {
     );
 }
 
-const handleAnalyze = (resume) => {
-    router.push({ pathname: "/resume-analyzer", params: { id: resume.id } });
-};
-
 const Resumes = () => {
     const router = useRouter()
     const { colors, spacing, radius } = useTheme()
@@ -117,6 +113,10 @@ const Resumes = () => {
 
             return unsubscribe;
         }, []);
+
+        const handleAnalyze = (resume) => {
+            router.push({ pathname: "/resume-analyzer", params: { id: resume.id } });
+        };
 
         const handleEdit = (resume) => {
             if (resume.source !== "generated") return; // uploaded files can't be edited

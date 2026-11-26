@@ -1,13 +1,19 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, spacing } from "../../theme/colors";
+import { useTheme } from "../../theme/ThemeContext";
 import ProgressBar from "../ui/ProgressBar";
 
-const ScoreRow = ({ label, percent, color = colors.navy }) => {
+const ScoreRow = ({ label, percent, color }) => {
+    const { colors, spacing } = useTheme()
+    const styles = useMemo(() => createStyles(colors, spacing), [colors, spacing])
+
+    const barColor = color ?? colors.navy
+
     return (
         <View style={styles.row}>
             <Text style={styles.label}>{label}</Text>
             <View style={styles.barWrap}>
-                <ProgressBar percent={percent} color={color} />
+                <ProgressBar percent={percent} color={barColor} />
             </View>
             <Text style={styles.percent}>{percent}%</Text>
         </View>
@@ -16,7 +22,7 @@ const ScoreRow = ({ label, percent, color = colors.navy }) => {
 
 export default ScoreRow
 
-const styles = StyleSheet.create({
+const createStyles = (colors, spacing) => StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',

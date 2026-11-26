@@ -1,8 +1,10 @@
-import { useState } from "react";
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Alert, Platform } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
-import { encode } from "base64-arraybuffer";
+import { useLocalSearchParams } from "expo-router";
+import { analyzeLocalPdf, analyzeSavedResume, MAX_LOCAL_PDF_BYTES } from "../../../services/analyzer";
+import { getResume } from "../../../services/resumeBuilder";
 import { useTheme } from "../../../theme/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenHeader from "../../../components/ui/ScreenHeader";
@@ -11,28 +13,61 @@ import ScoreRow from "../../../components/resume/ScoreRow";
 import SuggestionCard from "../../../components/resume/SuggestionCard";
 import { auth } from "../../../firebase/firebase";
 
-// Local Node.js Backend URL
-// IMPORTANT: Replace this IP with your Windows computer's IPv4 address.
-// Example: "http://192.168.1.100:3000"
-// Keep the backend server running on your Windows computer.
-const BACKEND_URL =
-    Platform.OS === "web"
-        ? "http://localhost:3000"
-        : "http://192.168.1.74:3000";
-
-const ANALYZE_RESUME_URL = `${BACKEND_URL}/api/analyze-resume`;
-const MAX_FILE_SIZE = 7 * 1024 * 1024;
+// Only PDFs can be analysed
+const isPdf = (resume) =>
+    (resume?.contentType ?? "application/pdf") === "application/pdf" ||
+    (resume?.fileName ?? "").toLowerCase().endsWith(".pdf");
 
 const ResumeAnalyzer = () => {
     const { colors, spacing, radius } = useTheme();
     const styles = createStyles(colors, spacing, radius);
 
+    // Set when opened from a resume card
+    const { id } = useLocalSearchParams();
+
     const [selectedFile, setSelectedFile] = useState(null);
+    const [linkedResume, setLinkedResume] = useState(null);
+    const [loadingResume, setLoadingResume] = useState(!!id);
+    const [lastAnalyzed, setLastAnalyzed] = useState(null);
+
     const [targetRole, setTargetRole] = useState("");
     const [analysis, setAnalysis] = useState(null);
     const [loading, setLoading] = useState(false);
 
-    // 1. Select resume file
+    const hasFile = !!linkedResume || !!selectedFile;
+
+    // Opened from a resume card: load that resume and any saved analysis
+    useEffect(() => {
+        if (!id) return;
+        let active = true;
+
+        getResume(String(id))
+            .then((resume) => {
+                if (!active) return;
+                if (!resume) {
+                    Alert.alert("Not found", "This resume couldn't be found.");
+                    return;
+                }
+                setLinkedResume(resume);
+                if (resume.analysis?.result) {
+                    setAnalysis(resume.analysis.result);
+                    setTargetRole(resume.analysis.targetRole ?? "");
+                    setLastAnalyzed(resume.analysis.analyzedAt?.toDate?.() ?? null);
+                }
+            })
+            .catch((error) => {
+                console.error("Load resume error:", error);
+                if (active) Alert.alert("Error", "Could not load this resume.");
+            })
+            .finally(() => {
+                if (active) setLoadingResume(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [id]);
+
     const handleUpload = async () => {
         try {
             const result = await DocumentPicker.getDocumentAsync({
@@ -45,38 +80,33 @@ const ResumeAnalyzer = () => {
 
             const file = result.assets[0];
 
-            if (file.size && file.size > MAX_FILE_SIZE) {
-                Alert.alert(
-                    "File too large",
-                    "Please upload a PDF file smaller than 7 MB."
-                );
+            if (file.size && file.size > MAX_LOCAL_PDF_BYTES) {
+                Alert.alert("File too large", "Please upload a PDF file smaller than 5 MB.");
                 return;
             }
 
             setSelectedFile(file);
             setAnalysis(null);
-
         } catch (error) {
             Alert.alert("Upload Error", "Unable to select your resume.");
         }
     };
 
-    // 2. Send resume to AI API
     const handleAnalyze = async () => {
-        const user = auth.currentUser;
-
-        if (!user) {
-            Alert.alert(
-                "Login Required",
-                "Please log in before analyzing your resume."
-            );
+        if (!auth.currentUser) {
+            Alert.alert("Login Required", "Please log in before analyzing your resume.");
             return;
         }
 
-        if (!selectedFile) {
+        if (!hasFile) {
+            Alert.alert("Resume Required", "Please upload your resume first.");
+            return;
+        }
+
+        if (linkedResume && !isPdf(linkedResume)) {
             Alert.alert(
-                "Resume Required",
-                "Please upload your resume first."
+                "PDF only",
+                "The analyzer can only read PDF resumes. Upload a PDF version of this resume to get a score."
             );
             return;
         }
@@ -85,61 +115,30 @@ const ResumeAnalyzer = () => {
         setAnalysis(null);
 
         try {
-            // Read selected file
-            const fileResponse = await fetch(selectedFile.uri);
-            const arrayBuffer = await fileResponse.arrayBuffer();
+            const role = targetRole.trim();
+            const result = linkedResume
+                ? await analyzeSavedResume(linkedResume.id, role)
+                : await analyzeLocalPdf(selectedFile.uri, role);
 
-            if (!arrayBuffer.byteLength || arrayBuffer.byteLength > MAX_FILE_SIZE) {
-                throw new Error("The file is empty or larger than 7 MB.");
+            setAnalysis(result);
+
+            if (linkedResume) {
+                setLastAnalyzed(new Date());
+                Alert.alert(
+                    "Analysis Complete",
+                    "Your resume has been analysed and the score is saved to My Resumes."
+                );
+            } else {
+                Alert.alert("Analysis Complete", "Your resume has been successfully analyzed!");
             }
-
-            // Convert file to Base64
-            const fileBase64 = encode(arrayBuffer);
-
-            // Call the local Node.js Backend.
-            // Firebase login is still required above, but this local
-            // prototype backend does not validate Firebase ID tokens.
-            const response = await fetch(ANALYZE_RESUME_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    fileBase64,
-                    fileName: selectedFile.name,
-                    mimeType: "application/pdf",
-                    targetRole: targetRole.trim(),
-                }),
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.error || "AI analysis failed.");
-            }
-
-            // Save actual AI result
-            setAnalysis(result.analysis);
-
-            Alert.alert(
-                "Analysis Complete",
-                "Your resume has been successfully analyzed!"
-            );
-
         } catch (error) {
             console.error("Resume analysis error:", error);
-
-            Alert.alert(
-                "Analysis Failed",
-                error.message || "Please try again later."
-            );
-
+            Alert.alert("Analysis Failed", error.message || "Please try again later.");
         } finally {
             setLoading(false);
         }
     };
 
-    // 3. Remove selected resume
     const handleRemoveFile = () => {
         setSelectedFile(null);
         setAnalysis(null);
@@ -167,71 +166,66 @@ const ResumeAnalyzer = () => {
 
                         <View style={styles.aiHeading}>
                             <View style={styles.aiIcon}>
-                                <Ionicons
-                                    name="sparkles"
-                                    size={20}
-                                    color={colors.purple}
-                                />
+                                <Ionicons name="sparkles" size={20} color={colors.purple} />
                             </View>
 
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.uploadTitle}>
                                     Analyze Your Resume with AI
                                 </Text>
-
                                 <Text style={styles.helper}>
-                                    Upload your resume to receive instant feedback.
+                                    {linkedResume
+                                        ? "Get instant feedback on this resume."
+                                        : "Upload your resume to receive instant feedback."}
                                 </Text>
                             </View>
                         </View>
 
-                        {/* Upload Button */}
-                        <TouchableOpacity
-                            style={styles.uploadButton}
-                            onPress={handleUpload}
-                            disabled={loading}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons
-                                name="cloud-upload-outline"
-                                size={20}
-                                color={colors.navy}
-                            />
-
-                            <Text style={styles.uploadButtonText}>
-                                {selectedFile
-                                    ? "Choose Another Resume"
-                                    : "Upload Resume"}
-                            </Text>
-                        </TouchableOpacity>
-
-                        {/* Selected File */}
-                        {selectedFile && (
+                        {/* The resume being analysed */}
+                        {loadingResume ? (
+                            <ActivityIndicator color={colors.purple} />
+                        ) : linkedResume ? (
                             <View style={styles.fileRow}>
-                                <Ionicons
-                                    name="document-text-outline"
-                                    size={22}
-                                    color={colors.success}
-                                />
-
-                                <Text
-                                    style={styles.fileName}
-                                    numberOfLines={1}
-                                >
-                                    {selectedFile.name}
-                                </Text>
-
-                                <TouchableOpacity
-                                    onPress={handleRemoveFile}
-                                    disabled={loading}
-                                >
-                                    <Ionicons
-                                        name="close-circle"
-                                        size={21}
-                                        color={colors.textMuted}
-                                    />
-                                </TouchableOpacity>
+                                <Ionicons name="document-text-outline" size={22} color={colors.success} />
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.fileName} numberOfLines={1}>
+                                        {linkedResume.fileName || linkedResume.name || "Resume"}
+                                    </Text>
+                                    {lastAnalyzed ? (
+                                        <Text style={styles.helper}>
+                                            Last analysed {lastAnalyzed.toLocaleDateString()}
+                                        </Text>
+                                    ) : null}
+                                </View>
                             </View>
+                        ) : (
+                            <>
+                                {/* Upload Button */}
+                                <TouchableOpacity
+                                    style={styles.uploadButton}
+                                    onPress={handleUpload}
+                                    disabled={loading}
+                                    activeOpacity={0.8}
+                                >
+                                    <Ionicons name="cloud-upload-outline" size={20} color={colors.navy} />
+                                    <Text style={styles.uploadButtonText}>
+                                        {selectedFile ? "Choose Another Resume" : "Upload Resume"}
+                                    </Text>
+                                </TouchableOpacity>
+
+                                {/* Selected File */}
+                                {selectedFile && (
+                                    <View style={styles.fileRow}>
+                                        <Ionicons name="document-text-outline" size={22} color={colors.success} />
+                                        <Text style={styles.fileName} numberOfLines={1}>
+                                            {selectedFile.name}
+                                        </Text>
+                                        <TouchableOpacity onPress={handleRemoveFile} disabled={loading}>
+                                            <Ionicons name="close-circle" size={21} color={colors.textMuted} />
+                                        </TouchableOpacity>
+                                    </View>
+                                )}
+                            </>
                         )}
 
                         {/* Target Job */}
@@ -257,21 +251,16 @@ const ResumeAnalyzer = () => {
                         <TouchableOpacity
                             style={[
                                 styles.analyzeButton,
-                                (!selectedFile || loading) &&
-                                    styles.disabledButton,
+                                (!hasFile || loading) && styles.disabledButton,
                             ]}
                             onPress={handleAnalyze}
-                            disabled={!selectedFile || loading}
+                            disabled={!hasFile || loading}
                             activeOpacity={0.85}
                         >
                             {loading ? (
                                 <ActivityIndicator color={colors.white} />
                             ) : (
-                                <Ionicons
-                                    name="sparkles"
-                                    size={18}
-                                    color={colors.white}
-                                />
+                                <Ionicons name="sparkles" size={18} color={colors.white} />
                             )}
 
                             <Text style={styles.analyzeButtonText}>
@@ -290,7 +279,7 @@ const ResumeAnalyzer = () => {
                         )}
 
                         <Text style={styles.privacyNote}>
-                            Your PDF is sent to the Portfor-U backend and Gemini AI
+                            Your PDF is sent to PortFor-U's secure server and Gemini AI
                             for analysis. Please avoid uploading documents containing
                             sensitive personal information during prototype testing.
                         </Text>
@@ -342,19 +331,9 @@ const ResumeAnalyzer = () => {
                                     </Text>
 
                                     {analysis.strengths.map((item, index) => (
-                                        <View
-                                            style={styles.bulletRow}
-                                            key={index}
-                                        >
-                                            <Ionicons
-                                                name="checkmark-circle"
-                                                size={18}
-                                                color={colors.success}
-                                            />
-
-                                            <Text style={styles.bulletText}>
-                                                {item}
-                                            </Text>
+                                        <View style={styles.bulletRow} key={index}>
+                                            <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+                                            <Text style={styles.bulletText}>{item}</Text>
                                         </View>
                                     ))}
                                 </View>
@@ -383,7 +362,6 @@ const ResumeAnalyzer = () => {
                                     <Text style={styles.breakdownTitle}>
                                         Sections to Consider
                                     </Text>
-
                                     <Text style={styles.summary}>
                                         {analysis.missingSections.join(" • ")}
                                     </Text>
@@ -396,7 +374,6 @@ const ResumeAnalyzer = () => {
                                     <Text style={styles.breakdownTitle}>
                                         Target Role Advice
                                     </Text>
-
                                     <Text style={styles.summary}>
                                         {analysis.targetRoleAdvice}
                                     </Text>
@@ -418,8 +395,6 @@ const ResumeAnalyzer = () => {
 
 export default ResumeAnalyzer;
 
-
-// Styles
 const createStyles = (colors, spacing, radius) =>
     StyleSheet.create({
 
