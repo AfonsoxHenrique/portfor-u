@@ -1,11 +1,11 @@
 {
   "expo": {
     "scheme": "portforu",
-    "name": "portfor-u",
+    "name": "Portfor-U",
     "slug": "portfor-u",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/Portfor-3.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -13,22 +13,32 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundImage": "./assets/PortforBG.png",
+        "monochromeImage": "./assets/Portformono.png"
       },
       "package": "com.anonymous.portforu"
     },
     "web": {
       "bundler": "metro",
       "outpu": "single",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/Portfor-3.png"
     },
     "plugins": [
       "expo-router",
       "expo-status-bar",
       "expo-font",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8c083c3d-ad18-4892-9548-fe3c45aa0dab"
+      }
+    }
   }
 }

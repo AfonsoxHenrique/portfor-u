@@ -111,14 +111,13 @@ export function addNewEntries(content, freshData) {
   const skillKeys = new Set((content.skills ?? []).map((s) => s.toLowerCase()));
   const newSkills = fresh.skills.filter((s) => !skillKeys.has(s.toLowerCase()));
 
-  return {
-    added,
-    content: {
-      ...content,
-      experience: merge(content.experience, fresh.experience),
-      projects: merge(content.projects, fresh.projects),
-      education: merge(content.education, fresh.education),
-      skills: [...(content.skills ?? []), ...newSkills],
-    },
+   const merged = {
+    ...content,
+    experience: merge(content.experience, fresh.experience),
+    projects: merge(content.projects, fresh.projects),
+    education: merge(content.education, fresh.education),
+    skills: [...(content.skills ?? []), ...newSkills],
   };
+
+  return { added, content: merged };
 }

@@ -20,7 +20,7 @@ export async function fetchGithubRepos(username) {
       title: prettify(r.name),
       summary: r.description ?? "",
       techStack: r.topics?.length ? r.topics : r.language ? [r.language] : [],
-      links: { github: r.html_url, demo: r.homepage || "" },
+      links: [r.html_url, r.homepage].filter(Boolean),
       startDate: r.created_at?.slice(0, 7) ?? null,
       endDate: r.pushed_at?.slice(0, 7) ?? null,
       stars: r.stargazers_count,
