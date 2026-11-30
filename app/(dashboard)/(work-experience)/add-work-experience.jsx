@@ -184,16 +184,16 @@ const AddWorkExperience = () => {
             </SafeAreaView>
         );
     }
-
     return (
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
             {header}
 
             <KeyboardAvoidingView
                 style={styles.flex}
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
+                behavior="padding"
             >
                 <ScrollView
+                    ref={scrollRef}
                     style={styles.flex}
                     contentContainerStyle={styles.scrollContent}
                     keyboardShouldPersistTaps="handled"
