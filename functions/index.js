@@ -336,3 +336,4 @@ exports.checkCertificateURL = onCall(
 );
 
 exports.analyzeResume = require("./analyzeResume").analyzeResume;
+exports.deleteExpiredAccounts = require("./deleteExpiredAccounts").deleteExpiredAccounts;

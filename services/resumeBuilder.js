@@ -1,5 +1,4 @@
 import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import { cacheDirectory, deleteAsync, moveAsync } from "expo-file-system/legacy";
 import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
 

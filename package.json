@@ -20,6 +20,7 @@
     "expo-sharing": "~58.0.23",
     "expo-status-bar": "~58.0.4",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.23",
     "firebase": "^12.19.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
@@ -39,9 +40,12 @@
     "deploy:web": "expo export --platform web && firebase-tools deploy --only hosting",
     "test": "jest"
   },
-  "jest":{
+  "jest": {
     "preset": "jest-expo",
-    "collectCoverageFrom": ["utils/**/*.{js,jsx}", "services/**/*.js"]
+    "collectCoverageFrom": [
+      "utils/**/*.{js,jsx}",
+      "services/**/*.js"
+    ]
   },
   "private": true,
   "devDependencies": {

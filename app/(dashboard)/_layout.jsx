@@ -7,11 +7,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../../firebase/firebase";
+import { useUserProfile } from "../../hooks/useUserProfile";
 
 export default function DashboardLayout() {
     const { user, initializing } = useAuthUser()
     const { colors, isDark } = useTheme()
     const insets = useSafeAreaInsets()
+    const { profile } = useUserProfile();
 
     const [userRole, setUserRole] = useState(null);
 
@@ -31,6 +33,8 @@ export default function DashboardLayout() {
 
         return unsubscribe;
     }, [user?.uid]);
+
+    if (profile?.deletionRequestedAt) return <Redirect href="/account-pending" />;
 
     if (Platform.OS === "web") return <Redirect href="/" />;
 
@@ -121,22 +125,6 @@ export default function DashboardLayout() {
                     name={focused ? 'ribbon' : 'ribbon-outline'}
                 />
             )}}
-        />
-        
-        {/* Admin Dashboard */}
-        <Tabs.Screen
-            name="(admin)"
-            options={{
-                title: "Admin",
-                href: userRole === "admin" ? undefined : null,
-                tabBarIcon: ({ focused, color }) => (
-                    <Ionicons
-                        size={24}
-                        color={color}
-                        name={focused ? "shield-checkmark" : "shield-checkmark-outline"}
-                    />
-                ),
-            }}
         />
     </Tabs>
     )

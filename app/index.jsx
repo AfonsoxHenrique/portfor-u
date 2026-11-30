@@ -37,7 +37,7 @@ const MobileWelcome = () => {
                     require('../assets/Portfor-3W.png') : require('../assets/Portfor-3.png')}
                 resizeMode="contain"
             />
-            <Text style={styles.headline}>Your Professional Launchpad</Text>
+            <Text style={styles.headline}>Your Professional LaunchpadV2</Text>
             <Text style={styles.description}>
                 Organize your resume, log your project experience, showcase certificates and badges,
                 and learn from the guidelines.

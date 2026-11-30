@@ -199,14 +199,7 @@ const html = useMemo(
               styles={styles}
               colors={colors}
             />
-            <ActionButton
-              icon="share-outline"
-              label="Share"
-              onPress={onShare}
-              disabled={!!busy}
-              styles={styles}
-              colors={colors}
-            />
+
             <ActionButton
               icon="save-outline"
               label={busy === "save" ? "Saving…" : "Save"}

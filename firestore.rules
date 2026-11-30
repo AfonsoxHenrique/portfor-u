@@ -14,6 +14,12 @@ service cloud.firestore {
           /databases/$(database)/documents/users/$(request.auth.uid)
         ).data.role == "admin";
     }
+    
+    function deletionFlagOk() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['deletionRequestedAt'])
+       || !('deletionRequestedAt' in request.resource.data)
+       || request.resource.data.deletionRequestedAt == request.time;
+     }
 
     match /users/{userId} {
 
@@ -32,7 +38,8 @@ service cloud.firestore {
                     || (
                       signedIn()
                       && request.auth.uid == userId
-                      && request.resource.data.role == resource.data.role
+                      && deletionFlagOk()
+                      && request.resource.data.get('role', null) == resource.data.get('role', null)
                     );
 
       allow delete: if signedIn()
@@ -54,7 +61,10 @@ service cloud.firestore {
 
       allow create: if signedIn()
                     && request.resource.data.uid == request.auth.uid
-                    && username.matches('^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$');
+                    && username.matches('^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$')
+                    && !username.matches('.*--.*')
+                    && !(username in ['admin', 'api', 'app', 'about', 'help', 'home', 'login',
+                                'signup', 'settings', 'support', 'u', 'portfor-u', 'portforu']);
 
       allow delete: if signedIn()
                     && (

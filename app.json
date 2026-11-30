@@ -3,7 +3,7 @@
     "scheme": "portforu",
     "name": "Portfor-U",
     "slug": "portfor-u",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/Portfor-3.png",
     "userInterfaceStyle": "light",
@@ -39,6 +39,12 @@
       "eas": {
         "projectId": "8c083c3d-ad18-4892-9548-fe3c45aa0dab"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8c083c3d-ad18-4892-9548-fe3c45aa0dab"
     }
   }
 }
