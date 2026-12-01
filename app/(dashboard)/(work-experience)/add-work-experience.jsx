@@ -193,7 +193,6 @@ const AddWorkExperience = () => {
                 behavior="padding"
             >
                 <ScrollView
-                    ref={scrollRef}
                     style={styles.flex}
                     contentContainerStyle={styles.scrollContent}
                     keyboardShouldPersistTaps="handled"

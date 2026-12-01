@@ -2,6 +2,8 @@
 
 Portfor-U is a mobile application developed using React Native, Expo, JavaScript, and Firebase. The application helps users manage professional profile information and resumes.
 
+Below is the guide to recreate the project in case our backend shuts down and the project is inaccessible.
+
 ## Technologies Used
 
 - React Native
@@ -46,7 +48,8 @@ Follow the instructions in the terminal to open the application on a device or e
 
 ## Firebase Setup
 
-The application uses Firebase for authentication, database storage, and uploaded files.
+The application uses Firebase for authentication, database storage, and uploaded files. The Portfor-U team used Australia-southeast1 as the location of
+the Firebase server just to keep data in Australia.
 
 ### Firebase Authentication
 
@@ -57,58 +60,95 @@ The application uses Firebase for authentication, database storage, and uploaded
 
 ### Cloud Firestore
 
-Create a Firestore database and configure appropriate security rules.
-
-The resume functionality uses the following structure:
+Data Model in Firestore
 
 ```text
-users/
-  {userUid}/
-    resumes/
-      {resumeDocumentId}
-    settings/
-      resume
+users/{uid}
+  profile fields: firstName, lastName, fullName, email, role, photoURL, photoPath,
+                  phone (private), location, headline, bio, linkedin, portfolio
+  publicSettings: { visible, username, projects, showExperience,
+                    showCertificates, showEmail, publishedAt }
+
+  projects/{id}         category, title, summary, description, role, techStack[],
+                        links[], images[{ url, path }], startDate, endDate,
+                        featured, source ("manual" | "github"), githubRepoId
+  workExperience/{id}   jobTitle, company, location, workArrangement,
+                        startDate, endDate, currentlyWorkHere, description
+  education/{id}        qualification details, institution, dates, description
+  certificates/{id}     certificate details and verification result
+  resumes/{id}          fileName, name, downloadURL, storagePath, size, contentType,
+                        source ("generated" for built resumes), analysis { score, ... },
+                        content + sections (built resumes only)
 ```
 
-Resume documents store information such as the filename, file size, content type, Storage path, download URL, and upload timestamp. Resume settings include the title, target role, and industry.
+usernames/{handle} { uid }: one owner per username
+publicProfiles/{handle} published, public-safe copy of a portfolio
 
 ### Firebase Storage
 
-Enable Firebase Storage and configure appropriate security rules.
-
-Resume files are stored using the following path pattern:
+Data Model in Storage
 
 ```text
-users/{userUid}/resumes/{timestamp}_{fileName}
+
 ```
 
 The current resume screen supports PDF and DOCX uploads up to 10 MB.
 
-## Current Resume Features
+### Cloud Functions
 
-The resume screen includes:
+The functions/ folder containts server-sided code that must never run in the app:
 
-- Real-time loading of resume records from Firestore.
-- Uploading PDF and DOCX files to Firebase Storage.
-- Saving resume metadata in Firestore.
-- Opening uploaded resumes.
-- Saving resume title, target role, and industry settings.
-- Deleting resume files from Storage and their corresponding Firestore documents.
-- Displaying an empty state when no resumes are available.
+| Function            | Purpose                                                                                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| analyzeResume       | Sends a resume PDF to Gemini and returns a structured analysis. For saved resumes it reads the file from Storage and saves the score onto the resume. Logged-in users only. |
+| checkCertificateURL | Checks certificate verification links with supported issuers (currently Credly). Logged-in users only.                                                                      |
+
+### Firebase Deploy
+
+``bash
+npx firebase-tools login
+npx firebase-tools use --add # pick your Firebase project
+npx firebase-tools functions:secrets:set GEMINI_API_KEY
+cd functions && npm install && cd ..
+npx expo export --platform web
+npx firebase-tools deploy # rules, functions and hosting
+
+````
+
+If `firebase.json` contains `"site": "portfor-u"`, change it to your own Hosting site ID (Firebase Console → Hosting) or remove it.
+
+### Updating an existing deployment
+
+Deploy only what changed, so you don't overwrite anything edited in the console:
+
+```bash
+npx firebase-tools deploy --only hosting      # after npx expo export --platform web
+npx firebase-tools deploy --only functions
+npx firebase-tools deploy --only firestore:rules,storage
+````
 
 ## Project Structure
 
 ```text
-project-root/
-app/                 Application screens and routes
-components/          Reusable UI components
-firebase/            Firebase configuration
-theme/               Colours, spacing, and styling
-package.json         Project dependencies
-README.md            Project documentation
+app/                      Screens and routes (Expo Router)
+  (auth)/                 Login, sign up, email verification
+  (dashboard)/            Tab screens: home, resumes, experience, education,
+                          certificates, admin
+  (profile)/              Profile, edit profile, change password, public profile settings
+  u/[username].jsx        Public portfolio page (app + web)
+components/               Reusable UI, grouped by feature (ui, form, home,
+                          resume, experience, settings, public)
+services/                 All Firebase reads/writes and external calls
+hooks/                    useAuthUser, useUserProfile
+utils/                    Dates, links, resume template and content helpers
+constants/                Project categories
+theme/                    Colour palettes (light/dark), spacing, ThemeContext
+firebase/                 Firebase config (native and web)
+functions/                Cloud Functions (analyzeResume, checkCertificateURL)
+firestore.rules           Firestore security rules
+storage.rules             Storage security rules
+firebase.json             Firebase Hosting and Functions configuration
 ```
-
-Refer to the repository for the complete and current project structure.
 
 ## Long-Term Maintenance and Data Backup
 
@@ -119,8 +159,8 @@ Keeping the source code in GitHub does not preserve Firebase user accounts, Fire
 To ensure the project can be restored in the future:
 
 1. Keep the source code and dependency lockfile in the repository.
-2. Document the Firebase project configuration, enabled services, authentication methods, and database structure.
-3. Back up any Firestore records that need to be retained.
+2. Keep firestore.rules, storage.rules and firebase.json in sync with what is published in the console.
+3. Document enabled services, sign-in methods, secrets (names only, never values) and the data model above.
 4. Back up Firebase Storage files separately.
 5. Preserve Firestore and Storage security rules and any required indexes.
 6. Address Firebase Authentication user exports separately if existing accounts must be retained.
