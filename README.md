@@ -12,6 +12,8 @@ Below is the guide to recreate the project in case our backend shuts down and th
 - Firebase Authentication
 - Cloud Firestore
 - Firebase Storage
+- Firebase Hosting
+- Gemini
 - Visual Studio Code
 - Git and GitHub
 
@@ -25,6 +27,8 @@ Before running the project, install:
 - Git
 - Visual Studio Code
 - Expo Go on a compatible mobile device, or Android Studio for an Android emulator
+- Blaze plan Firebase (it's free if you don't exceed the limits)
+- A Gemini API key (if planning to use your own Firebase)
 
 ### Installation
 
@@ -48,8 +52,12 @@ Follow the instructions in the terminal to open the application on a device or e
 
 ## Firebase Setup
 
-The application uses Firebase for authentication, database storage, and uploaded files. The Portfor-U team used Australia-southeast1 as the location of
-the Firebase server just to keep data in Australia.
+The application uses Firebase for authentication, database storage, and uploaded files.
+
+1. In the Firebase Console, open **Firestore Database** → **Create database**.
+2. Choose the location **australia-southeast1 (Sydney)**. This can't be changed later.
+3. Open **Storage** → **Get started**, using the same location.
+4. Security rules are published by the deploy step below (`firestore.rules`, `storage.rules`).
 
 ### Firebase Authentication
 
@@ -89,23 +97,27 @@ publicProfiles/{handle} published, public-safe copy of a portfolio
 Data Model in Storage
 
 ```text
-
+users/{uid}/profile/avatar_{timestamp}.jpg
+users/{uid}/projects/{projectId}/{timestamp}_{n}.jpg
+users/{uid}/resumes/{timestamp}_{fileName}       (uploaded)
+users/{uid}/resumes/{timestamp}.pdf              (generated)
 ```
 
 The current resume screen supports PDF and DOCX uploads up to 10 MB.
 
 ### Cloud Functions
 
-The functions/ folder containts server-sided code that must never run in the app:
+The functions/ folder contains server-sided code that must never run in the app:
 
-| Function            | Purpose                                                                                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| analyzeResume       | Sends a resume PDF to Gemini and returns a structured analysis. For saved resumes it reads the file from Storage and saves the score onto the resume. Logged-in users only. |
-| checkCertificateURL | Checks certificate verification links with supported issuers (currently Credly). Logged-in users only.                                                                      |
+| Function              | Purpose                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| analyzeResume         | Sends a resume PDF to Gemini and returns a structured analysis. For saved resumes it reads the file from Storage and saves the score onto the resume. Logged-in users only. |
+| checkCertificateURL   | Checks certificate verification links with supported issuers (currently Credly). Logged-in users only.                                                                      |
+| deleteExpiredAccounts | Runs daily. Permanently deletes accounts flagged for deletion more than 30 days (login, Firestore data, Storage files, username, public profile).                           |
 
 ### Firebase Deploy
 
-``bash
+```bash
 npx firebase-tools login
 npx firebase-tools use --add # pick your Firebase project
 npx firebase-tools functions:secrets:set GEMINI_API_KEY
@@ -113,7 +125,7 @@ cd functions && npm install && cd ..
 npx expo export --platform web
 npx firebase-tools deploy # rules, functions and hosting
 
-````
+```
 
 If `firebase.json` contains `"site": "portfor-u"`, change it to your own Hosting site ID (Firebase Console → Hosting) or remove it.
 
@@ -125,7 +137,7 @@ Deploy only what changed, so you don't overwrite anything edited in the console:
 npx firebase-tools deploy --only hosting      # after npx expo export --platform web
 npx firebase-tools deploy --only functions
 npx firebase-tools deploy --only firestore:rules,storage
-````
+```
 
 ## Project Structure
 
@@ -138,6 +150,9 @@ app/                      Screens and routes (Expo Router)
   u/[username].jsx        Public portfolio page (app + web)
 components/               Reusable UI, grouped by feature (ui, form, home,
                           resume, experience, settings, public)
+   account-pending.jsx   Restore screen for accounts scheduled for deletion
+__tests__/                Jest unit tests
+test-utils/               Shared Firestore mock for tests
 services/                 All Firebase reads/writes and external calls
 hooks/                    useAuthUser, useUserProfile
 utils/                    Dates, links, resume template and content helpers
